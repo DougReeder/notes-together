@@ -69,5 +69,14 @@
     "vitest": "^2.1.9",
     "workbox-precaching": "^7.0.0",
     "workbox-routing": "^7.0.0"
+  },
+  "allowScripts": {
+    "@swc/core@1.15.18": true,
+    "canvas@3.2.1": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.21.5": true,
+    "fsevents@2.3.3": true,
+    "sharp@0.32.6": true,
+    "tesseract.js@5.1.1": true
   }
 }
