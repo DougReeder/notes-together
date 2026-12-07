@@ -20,17 +20,34 @@ async function imageFileToDataUrl(file) {
   // avoids converting vector to raster if reasonably possible
   if ((file.size < (MAX_SIZE * 1.4) && file.type === 'image/svg+xml')) {
     dataUrl = await fileToDataUrl(file);
-  } else if ('function' === typeof URL.createObjectURL) {   // not available in a Service Worker
-    const objectUrl = URL.createObjectURL(file);
-    dataUrl = await evaluateImage(file, objectUrl);
-    URL.revokeObjectURL(objectUrl);
-  } else if ('function' === typeof createImageBitmap) {   // not available in Node (for testing)
-    dataUrl = await evaluateImageBitmap(file);
-  } else {
+  }
+  if (!dataUrl && 'function' === typeof URL.createObjectURL) {   // not available in a Service Worker
+    let objectUrl;
+    try {
+      objectUrl = URL.createObjectURL(file);
+      dataUrl = await evaluateImage(file, objectUrl);
+    } catch (err) {
+      console.warn(`while loading image from object URL:`, err);
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+  if (!dataUrl && 'function' === typeof createImageBitmap) {   // not available in Node (for testing)
+    try {
+      dataUrl = await evaluateImageBitmap(file);
+    } catch (err) {
+      console.warn(`while loading image using createImageBitmap:`, err);
+    }
+  }
+  if (!dataUrl) {
     dataUrl = await fileToDataUrl(file);
   }
 
-  return {dataUrl, alt: texts.join('\n')};
+  if (dataUrl) {
+    return {dataUrl, alt: texts.join('\n')};
+  } else {
+    throw new Error(`Unable to load ${file.name}`);
+  }
 }
 
 const NOT_CROSS_BROWSER = ['image/tiff', 'image/jp2', 'image/jxl', 'image/avci', 'image/heif', 'image/heic'];
