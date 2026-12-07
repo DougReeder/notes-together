@@ -1,11 +1,11 @@
 // HelpPane.js - Preferences & HelpPane for Notes Together
 // Copyright © 2022—2026 Doug Reeder
 
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import {AppBar, Box, IconButton, Toolbar, Typography} from "@mui/material";
 import PropTypes from 'prop-types';
-import MenuIcon from "@mui/icons-material/Menu";
-import Monitor from "@mui/icons-material/Monitor";
+import { Menu as MenuIcon } from "@mui/icons-material";
+import { Monitor } from "@mui/icons-material";
 import {KeyboardVoice, Lock, MoreVert, Redo, Settings, Undo} from "@mui/icons-material";
 import "./HelpPane.css";
 

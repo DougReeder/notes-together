@@ -23,8 +23,8 @@ import {
   Toolbar
 } from "@mui/material";
 import Slide from '@mui/material/Slide';
-import AddIcon from '@mui/icons-material/Add';
-import MenuIcon from '@mui/icons-material/Menu';
+import { Add as AddIcon } from '@mui/icons-material'
+import { Menu as MenuIcon } from '@mui/icons-material';
 import FileImport from './FileImport';
 import {allowedExtensions, allowedFileTypesNonText} from './constants.js';
 import {useSnackbar} from "notistack";

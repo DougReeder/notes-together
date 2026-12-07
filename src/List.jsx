@@ -10,7 +10,7 @@ import './List.css';
 import {CSSTransition} from "react-transition-group";
 import humanDate from "./util/humanDate";
 import {Button, IconButton} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Close as CloseIcon } from '@mui/icons-material'
 import {extractUserMessage, transientMsg} from "./util/extractUserMessage";
 import InstallCheck from "./InstallCheck.jsx";
 import {shortenTitle} from "./Note.js";

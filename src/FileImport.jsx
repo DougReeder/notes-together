@@ -16,7 +16,7 @@ import {
 import Checkbox from "@mui/material/Checkbox";
 import {useCallback, useEffect, useRef, useState} from "react";
 import PropTypes from 'prop-types';
-import CloseIcon from '@mui/icons-material/Close';
+import { Close as CloseIcon } from '@mui/icons-material'
 import {determineParseType, importFromFile} from "./fileImportUtil.js";
 
 function FileImport({files, isMultiple, doCloseImport}) {

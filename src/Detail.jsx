@@ -21,11 +21,11 @@ import {
   Toolbar, Menu, Divider, CircularProgress, LinearProgress, Select
 } from "@mui/material";
 import Checkbox from "@mui/material/Checkbox";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import FormatBoldIcon from '@mui/icons-material/FormatBold';
-import FormatItalicIcon from '@mui/icons-material/FormatItalic';
-import CodeIcon from '@mui/icons-material/Code';
-import FormatUnderlinedIcon from '@mui/icons-material/FormatUnderlined';
+import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import { FormatBold as FormatBoldIcon } from '@mui/icons-material';
+import { FormatItalic as FormatItalicIcon } from '@mui/icons-material';
+import { Code as CodeIcon } from '@mui/icons-material';
+import { FormatUnderlined as FormatUnderlinedIcon } from '@mui/icons-material';
 import {
   AddCircleOutline, DeleteOutline, GridOn, Lock,
   Monitor, MoreVert,
@@ -42,7 +42,7 @@ import {Slate, Editable, withReact, ReactEditor} from 'slate-react';
 import { withHistory } from 'slate-history';
 import {withHtml} from './slateHtmlPlugin.js';
 import {RenderingElement, Leaf} from './slateHtml.jsx';
-import isHotkey from 'is-hotkey';
+import { isKeyHotkey } from 'is-hotkey';
 import {
   getRelevantBlockType,
   changeBlockType,
@@ -658,6 +658,147 @@ function Detail({noteId, searchWords = new Set(), focusOnLoadCB, setMustShowPane
     setRecognitionLanguage(evt.target.value);
   }
 
+  const editorKeyHandler = evt => {
+    try {
+      switch (evt.key) {
+        case 'Tab':
+          if (!evt.shiftKey) {
+            evt.preventDefault();
+            tabRight(editor);
+          } else {
+            evt.preventDefault();
+            tabLeft(editor);
+          }
+          break;
+        case 'Enter':
+          const {block} = getCommonBlock(editor);
+          if (block.type === 'code') {
+            if (isKeyHotkey('mod+Enter', evt)) {
+              evt.preventDefault();
+              editor.insertBreak();
+            } else {
+              evt.preventDefault();
+              editor.insertText('\n');
+            }
+          } else {
+            if (isKeyHotkey('mod+Enter', evt)) {
+              evt.preventDefault();
+              editor.insertText('\n');
+            }
+          }
+          break;
+        case ' ':
+          if (isKeyHotkey("shift+ ", evt)) {
+            evt.preventDefault();
+            evt.stopPropagation();
+            const checkListItemResult = Editor.above(editor, {
+              match: n => 'list-item' === n.type && 'checked' in n,
+              mode: 'lowest'
+            });
+            if (checkListItemResult) {
+              toggleCheckListItem(editor, checkListItemResult[1], ! checkListItemResult[0].checked)
+            }
+          }
+          break;
+        case 'i':
+          if (isKeyHotkey('mod+i', evt)) {
+            evt.preventDefault()
+            toggleMark(editor, 'italic');
+          }
+          break;
+        case 'b':
+          if (isKeyHotkey('mod+b', evt)) {
+            evt.preventDefault()
+            toggleMark(editor, 'bold');
+          }
+          break;
+        case '/':
+          if (isKeyHotkey('mod+/', evt)) {
+            evt.preventDefault()
+            toggleMark(editor, 'underline');
+          }
+          break;
+        case '\\':
+          if (isKeyHotkey('mod+\\', evt)) {
+            evt.preventDefault()
+            toggleMark(editor, 'strikethrough');
+          }
+          break;
+        case '`': {
+          if (isKeyHotkey('mod+`', evt)) {
+            evt.preventDefault()
+            toggleMark(editor, 'code');
+          } else if (isKeyHotkey('mod+shift+`', evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'code');
+          }
+          break;
+        }
+        case '*':
+        case '8':
+        case '-':
+          if (isKeyHotkey('mod+*', evt) ||
+              isKeyHotkey('mod+8', evt) ||
+              isKeyHotkey('mod+shift+8', evt) ||
+              isKeyHotkey('mod+-', evt) ||
+              isKeyHotkey('mod+shift+-', evt)){
+            evt.preventDefault();
+            changeBlockType(editor, 'bulleted-list');
+          }
+          break;
+        case '1':
+          if (isKeyHotkey('mod+1', evt) ||
+              isKeyHotkey('mod+shift+1', evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'numbered-list');
+          }
+          break;
+        case '[':
+          if (isKeyHotkey('mod+[', evt) ||
+              isKeyHotkey('mod+shift+[', evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'task-list');
+          }
+          break;
+        case ']':
+          if (isKeyHotkey('mod+]', evt) ||
+              isKeyHotkey('mod+shift+]', evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'sequence-list');
+          }
+          break;
+        case 't':   // blocked in Chrome
+          if (isKeyHotkey('mod+shift+t', evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'heading-one');
+          }
+          break;
+        case 'h':
+          if (isKeyHotkey('mod+shift+h', evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'heading-two');
+          }
+          break;
+        case 's':
+          if (isKeyHotkey('mod+shift+s', evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'heading-three');
+          }
+          break;
+        case "'":
+        case '"':
+          if (isKeyHotkey("mod+'", evt) || isKeyHotkey("mod+shift+'", evt)) {
+            evt.preventDefault();
+            changeBlockType(editor, 'quote');
+          }
+          break;
+      }
+    } catch (err) {
+      console.error(`typed ${evt.key}:`, err);
+      transientMsg(extractUserMessage(err), err.severity);
+    }
+  }
+
   if (noteErr) {
     console.error("error in Details:", noteErr);
   }
@@ -990,146 +1131,7 @@ function Detail({noteId, searchWords = new Set(), focusOnLoadCB, setMustShowPane
             renderLeaf={renderLeaf}
             placeholder="Type, or paste or drag some text or a picture."
             className={editor.subtype?.startsWith('html') ? null : "unformatted"}
-            onKeyDown={evt => {
-              try {
-              switch (evt.key) {
-                case 'Tab':
-                  if (!evt.shiftKey) {
-                    evt.preventDefault();
-                    tabRight(editor);
-                  } else {
-                    evt.preventDefault();
-                    tabLeft(editor);
-                  }
-                  break;
-                case 'Enter':
-                  const {block} = getCommonBlock(editor);
-                  if (block.type === 'code') {
-                    if (isHotkey('mod+Enter', { byKey: true }, evt)) {
-                      evt.preventDefault();
-                      editor.insertBreak();
-                    } else {
-                      evt.preventDefault();
-                      editor.insertText('\n');
-                    }
-                  } else {
-                    if (isHotkey('mod+Enter', {byKey: true}, evt)) {
-                      evt.preventDefault();
-                      editor.insertText('\n');
-                    }
-                  }
-                  break;
-                case ' ':
-                  if (isHotkey("shift+ ", { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    evt.stopPropagation();
-                    const checkListItemResult = Editor.above(editor, {
-                      match: n => 'list-item' === n.type && 'checked' in n,
-                      mode: 'lowest'
-                    });
-                    if (checkListItemResult) {
-                      toggleCheckListItem(editor, checkListItemResult[1], ! checkListItemResult[0].checked)
-                    }
-                  }
-                  break;
-                case 'i':
-                  if (isHotkey('mod+i', { byKey: true }, evt)) {
-                    evt.preventDefault()
-                    toggleMark(editor, 'italic');
-                  }
-                  break;
-                case 'b':
-                  if (isHotkey('mod+b', { byKey: true }, evt)) {
-                    evt.preventDefault()
-                    toggleMark(editor, 'bold');
-                  }
-                  break;
-                case '/':
-                  if (isHotkey('mod+/', { byKey: true }, evt)) {
-                    evt.preventDefault()
-                    toggleMark(editor, 'underline');
-                  }
-                  break;
-                case '\\':
-                  if (isHotkey('mod+\\', { byKey: true }, evt)) {
-                    evt.preventDefault()
-                    toggleMark(editor, 'strikethrough');
-                  }
-                  break;
-                case '`': {
-                  if (isHotkey('mod+`', { byKey: true }, evt)) {
-                    evt.preventDefault()
-                    toggleMark(editor, 'code');
-                  } else if (isHotkey('mod+shift+`', evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'code');
-                  }
-                  break;
-                }
-                case '*':
-                case '8':
-                case '-':
-                  if (isHotkey('mod+*', { byKey: true }, evt) ||
-                      isHotkey('mod+8', { byKey: true }, evt) ||
-                      isHotkey('mod+shift+8', { byKey: true }, evt) ||
-                      isHotkey('mod+-', { byKey: true }, evt) ||
-                      isHotkey('mod+shift+-', { byKey: true }, evt)){
-                    evt.preventDefault();
-                    changeBlockType(editor, 'bulleted-list');
-                  }
-                  break;
-                case '1':
-                  if (isHotkey('mod+1', { byKey: true }, evt) ||
-                      isHotkey('mod+shift+1', { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'numbered-list');
-                  }
-                  break;
-                case '[':
-                  if (isHotkey('mod+[', { byKey: true }, evt) ||
-                    isHotkey('mod+shift+[', { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'task-list');
-                  }
-                  break;
-                case ']':
-                  if (isHotkey('mod+]', { byKey: true }, evt) ||
-                    isHotkey('mod+shift+]', { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'sequence-list');
-                  }
-                  break;
-                case 't':   // blocked in Chrome
-                  if (isHotkey('mod+shift+t', { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'heading-one');
-                  }
-                  break;
-                case 'h':
-                  if (isHotkey('mod+shift+h', { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'heading-two');
-                  }
-                  break;
-                case 's':
-                  if (isHotkey('mod+shift+s', { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'heading-three');
-                  }
-                  break;
-                case "'":
-                case '"':
-                  if (isHotkey("mod+'", { byKey: true }, evt) || isHotkey("mod+shift+'", { byKey: true }, evt)) {
-                    evt.preventDefault();
-                    changeBlockType(editor, 'quote');
-                  }
-                  break;
-              }
-              } catch (err) {
-                console.error(`typed ${evt.key}:`, err);
-                transientMsg(extractUserMessage(err), err.severity);
-              }
-            }}
+            onKeyDown={editorKeyHandler}
             // forcing an update preserves focus; unclear why
             onFocus={() => forceRender()}
             decorate={decorate}
