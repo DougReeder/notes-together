@@ -90,7 +90,7 @@ const List = forwardRef( function List (props, imperativeRef) {
     };
   });
 
-  const list = useRef();
+  const list = useRef(null);
 
   const inactivateAndActivateItemButtons = useCallback(
       (evt, newActiveId) => {
@@ -501,6 +501,7 @@ const List = forwardRef( function List (props, imperativeRef) {
     <p><b>Never spend time tidying up</b> — unless you want to!</p>
   </>;
 
+  const itemButtonsRef = useRef(null);
   let listItems;
   if (listErr) {
     listItems = <div className="error"><h2>Close and re-open this tab</h2>{listErr.message}</div>
@@ -535,8 +536,8 @@ const List = forwardRef( function List (props, imperativeRef) {
           let itemButtons;
           if (note.id in itemButtonsIds) {
             itemButtons = (
-                <CSSTransition in={itemButtonsIds[note.id]} appear={true} timeout={333} classNames="slideFromLeft" onExited={() => {exitItemButtons(note.id)}}>
-                  <div className="itemButtons">
+                <CSSTransition in={itemButtonsIds[note.id]} appear={true} timeout={333} classNames="slideFromLeft" onExited={() => {exitItemButtons(note.id)}} nodeRef={itemButtonsRef}>
+                  <div ref={itemButtonsRef} className="itemButtons">
                     <Button variant="contained" color="warning" onClick={deleteItem}>Delete</Button>
                     {'function' === typeof navigator.share ?
                       <>

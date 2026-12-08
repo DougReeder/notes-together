@@ -26,7 +26,7 @@ function FileImport({files, isMultiple, doCloseImport}) {
   const importPhase = useRef('');   // PREPARING, ACTIVE, or DONE
   const numNotesCreated = useRef(0);
   const lastSuccessfulFileName = useRef("");
-  const importBtnRef = useRef();
+  const importBtnRef = useRef(null);
 
   useEffect(() => {
     if (files.length > 0) {
@@ -143,7 +143,7 @@ function FileImport({files, isMultiple, doCloseImport}) {
     }
   }, [doCloseImport]);
 
-  const fileDlgRef = useRef();
+  const fileDlgRef = useRef(null);
   useEffect(() => {
     const fileDlg = fileDlgRef.current;
     fileDlg?.addEventListener('keydown', keyListener);

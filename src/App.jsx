@@ -133,7 +133,7 @@ function App() {
   }
   const [uninteruptableOpName, setUninteruptableOpName] = useState("");
 
-  const searchRef = useRef();
+  const searchRef = useRef(null);
   const lastCheckpointRef = useRef(new Set());
 
   /**
@@ -484,7 +484,7 @@ function App() {
     }
   }
 
-  const imperativeRef = useRef();
+  const imperativeRef = useRef(null);
 
   async function handleShowItemButtons(_evt) {
     if (selectedNoteId) {

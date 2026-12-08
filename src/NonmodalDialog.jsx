@@ -5,6 +5,16 @@ import {Box, Button, Fade, Paper, Stack, Typography} from "@mui/material";
 import PropTypes from "prop-types";
 import {useCallback, useEffect, useRef} from "react";
 
+/**
+ * @param {Object} props
+ * @param {boolean} props.open
+ * @param {string} props.title
+ * @param {string} props.message
+ * @param {string} [props.okName]
+ * @param {() => void} [props.onOk]
+ * @param {string} [props.cancelName]
+ * @param {() => void} props.onCancel
+ */
 export function NonmodalDialog({open, title, message, okName = "Ok", onOk, cancelName = "Cancel", onCancel}) {
   const okButtonRef = useRef(null);
   const cancelButtonRef = useRef(null);
@@ -18,7 +28,7 @@ export function NonmodalDialog({open, title, message, okName = "Ok", onOk, cance
     }
   }, [open]);
 
-  const dialogRef = useRef();
+  const dialogRef = useRef(null);
 
   const dialogKeyListener = useCallback(evt => {
     if (evt.isComposing || evt.keyCode === 229) {
