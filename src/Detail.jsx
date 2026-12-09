@@ -27,11 +27,11 @@ import { FormatItalic as FormatItalicIcon } from '@mui/icons-material';
 import { Code as CodeIcon } from '@mui/icons-material';
 import { FormatUnderlined as FormatUnderlinedIcon } from '@mui/icons-material';
 import {
-  AddCircleOutline, DeleteOutline, GridOn, Lock,
+  AddCircleOutlineOutlined as AddCircleOutline, DeleteOutlineOutlined as DeleteOutline, GridOn, Lock,
   Monitor, MoreVert,
   Photo,
   Redo,
-  RemoveCircleOutline,
+  RemoveCircleOutlineOutlined as RemoveCircleOutline,
   Snooze, StrikethroughS,
   TextFormat,
   Undo
@@ -821,7 +821,7 @@ function Detail({noteId, searchWords = new Set(), focusOnLoadCB, setMustShowPane
       </AppBar>
       {isLoading ? <Box sx={
         {position: "absolute", top: '52px', bottom: 0, left: 0, right: 0, zIndex: 1, backgroundColor: 'transparent',
-        display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'center'}}>
+        display: 'flex', flexDirection: 'column'}} style={{justifyContent: 'flex-start', alignItems: 'center'}}>
           <div> &nbsp; </div>
           <CircularProgress />
       </Box> : null }
@@ -1121,7 +1121,7 @@ function Detail({noteId, searchWords = new Set(), focusOnLoadCB, setMustShowPane
         </AppBar>
         {isLoading ? <Box sx={
           {position: "absolute", top: '52px', bottom: 0, left: 0, right: 0, zIndex: 1, backgroundColor: 'rgba(255,255,255,67%)',
-          display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'center'}}>
+          display: 'flex', flexDirection: 'column'}} style={{justifyContent: 'flex-start', alignItems: 'center'}}>
           <div> &nbsp; </div>
           <CircularProgress />
         </Box> : null }
@@ -1163,7 +1163,7 @@ function Detail({noteId, searchWords = new Set(), focusOnLoadCB, setMustShowPane
       <Dialog open={isRecognizeDialogOpen} onClose={finishInsertFiles.bind(this)} aria-labelledby="recognize-dialog-title">
         <DialogTitle id="recognize-dialog-title">{`What language is “${pasteFileInput.current?.files?.item(fileInd.current)?.name}” in?`}</DialogTitle>
         <DialogContent>
-          <Box display="flex" justifyContent="center" alignItems="center">
+          <Box display="flex" style={{justifyContent: 'center', alignItems: 'center'}}>
             <div>
               <Select id="language-select"
                       value={recognitionLanguage} label="Language"

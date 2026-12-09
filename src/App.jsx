@@ -31,7 +31,7 @@ import {useSnackbar} from "notistack";
 import {randomNote, seedNotes, hammerStorage} from "./fillerNotes";
 import Widget from "remotestorage-widget";
 import HelpPane from "./HelpPane";
-import {DeleteOutline, Help, Label} from "@mui/icons-material";
+import {DeleteOutlineOutlined as DeleteOutline, Help, Label} from "@mui/icons-material";
 import {setEquals} from "./util/setUtil";
 import {extractUserMessage, transientMsg} from "./util/extractUserMessage";
 import {fileExportMarkdown} from "./fileExport";

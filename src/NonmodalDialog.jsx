@@ -59,7 +59,7 @@ export function NonmodalDialog({open, title, message, okName = "Ok", onOk, cance
            aria-describedby="dialogMessage" variant="elevation" elevation={10} tabIndex={0}
            sx={{ position: 'absolute', bottom: '9ex', left: 0, right: 0, m: 0, p: 2, zIndex: 1}}
     >
-      <Stack direction={{ xs: 'column' }} justifyContent="space-between" gap={2} >
+      <Stack direction={{ xs: 'column' }} gap={2} style={{justifyContent: 'space-between'}} >
         <Box sx={{ flexShrink: 1, alignSelf: { xs: 'flex-start', sm: 'center' }, }} >
           <Typography id="dialogTitle" variant="subtitle1" fontWeight="bold">{title}</Typography>
           <Typography id="dialogMessage" variant="body2">{message}</Typography>
