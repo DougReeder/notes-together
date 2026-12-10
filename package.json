@@ -36,7 +36,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-error-boundary": "^4.0.11",
-    "react-router-dom": "^6.16.0",
+    "react-router-dom": "^6.30.6",
     "react-transition-group": "^4.4.5",
     "remotestorage-widget": "github:remotestorage/remotestorage-widget#5f80dd41542b02c1113d2b9c3d37df7b4afca4a0",
     "remotestoragejs": "github:remotestorage/remotestorage.js#6351a8b904905289a4e4145031f8324567461e28",
@@ -45,7 +45,7 @@
     "slate-hyperscript": "^0.115.0",
     "slate-react": "0.123.0",
     "tesseract.js": "^5.1.1",
-    "uuid": "^8.3.2"
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^9.3.4",
@@ -54,7 +54,7 @@
     "@testing-library/user-event": "^14.5.2",
     "@types/react": "^18.2.28",
     "@types/react-dom": "^18.2.13",
-    "@vite-pwa/assets-generator": "^0.2.6",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react-swc": "^3.11.0",
     "eslint": "^8.56.0",
     "eslint-plugin-react": "^7.33.2",
@@ -64,9 +64,9 @@
     "eslint-plugin-vitest-globals": "^1.4.0",
     "fake-indexeddb": "^4.0.2",
     "jsdom": "^26.1.0",
-    "vite": "^6.4.1",
-    "vite-plugin-pwa": "^0.21.2",
-    "vitest": "^2.1.9",
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "workbox-precaching": "^7.0.0",
     "workbox-routing": "^7.0.0"
   }
