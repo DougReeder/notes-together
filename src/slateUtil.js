@@ -189,6 +189,14 @@ function changeBlockType(editor, newType) {
         match: (n, p) => p.length === changePathLength && 'image' !== n.type,
         split: allowSplitInSet
       });
+      if (!(['heading-one','heading-two','heading-three','code'].includes(newType))) {
+        const imagesToWrap = Editor.nodes(editor, {match: (n, p) => p.length === changePathLength && 'image' === n.type});
+        for (const [node] of imagesToWrap) {
+          Transforms.wrapNodes(editor, Object.assign({children: []}, newProperties), {
+            match: (n) => n === node
+          });
+        }
+      }
 
       // wraps new compound types
       if (newIsList) {
@@ -204,15 +212,11 @@ function changeBlockType(editor, newType) {
           Transforms.insertNodes(editor, {type: 'table-cell', children: [{text: ""}]}, {at: insertPath});
         }
         for (const [, cellPath] of SlateNode.children(editor, tablePath)) {
+          // nests cell in row
+          Transforms.wrapNodes(editor, {type: 'table-row', children: []}, {at: cellPath});
           // adds blank second column
-          const siblingPath = [...cellPath.slice(0, -1), cellPath.at(-1) + 1];
+          const siblingPath = [...cellPath, 1];
           Transforms.insertNodes(editor, {type: 'table-cell', children: [{text: ""}]}, {at: siblingPath});
-          // re-nests cells in rows
-          const range = {
-            anchor: Editor.start(editor, cellPath),
-            focus: Editor.end(editor, siblingPath)
-          }
-          Transforms.wrapNodes(editor, {type: 'table-row', children: []}, {at: range});
         }
         Transforms.select(editor, [...tablePath, 0, 1, 0]);   // top-right
       }
