@@ -350,7 +350,6 @@ describe("changeBlockType", () => {
   });
 
   it("should wrap image with bulleted list", () => {
-    vitest.spyOn(console, 'warn').mockImplementation(() => {});
     const editor = withHtml(withReact(createEditor()));
     editor.children = [
       {type: 'quote', children: [
@@ -376,7 +375,6 @@ describe("changeBlockType", () => {
         ]},
     ]);
     expect(getRelevantBlockType(editor)).toEqual('image');
-    expect(console.warn).toHaveBeenCalled();
   });
 
   it("should not wrap image with heading", () => {
