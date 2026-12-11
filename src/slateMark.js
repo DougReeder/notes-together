@@ -15,8 +15,8 @@ import {deserializeHtml} from "./slateHtmlUtil.js";
 
 function deserializeMarkdown(markdown) {
   const root = fromMarkdown(markdown, {
-    extensions: [gfmTable, gfmTaskListItem, gfmStrikethrough()],
-    mdastExtensions: [gfmTableFromMarkdown, gfmTaskListItemFromMarkdown, gfmStrikethroughFromMarkdown]
+    extensions: [gfmTable(), gfmTaskListItem(), gfmStrikethrough()],
+    mdastExtensions: [gfmTableFromMarkdown(), gfmTaskListItemFromMarkdown(), gfmStrikethroughFromMarkdown()]
   });
   const definitions = extractDefinitions(root, new Map());
   const isChecklistStack = [];
