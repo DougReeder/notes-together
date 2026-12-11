@@ -76,6 +76,10 @@ spam *frotz
 
     const slateNodes = deserializeMarkdown(mdText);
 
+    expect(slateNodes[0].type).toEqual('paragraph');
+    expect(slateNodes[0].children[0]).toEqual({text: "plain "});
+    expect(slateNodes[0].children[1]).toEqual({text: "emphasized ", italic: true});
+    expect(slateNodes[0].children[2]).toEqual({text: "also strongly emphasized ", italic: true, bold: true});
     expect (slateNodes).toEqual([
       {type: 'paragraph', children: [
           {text: "plain "},
