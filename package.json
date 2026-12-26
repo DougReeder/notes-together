@@ -22,7 +22,6 @@
     "@mui/material": "^9.6.0",
     "canvas": "^3.2.1",
     "escape-html": "^1.0.3",
-    "htmlparser2": "^3.10.1",
     "is-hotkey": "^0.2.1",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm-strikethrough": "^2.0.1",
