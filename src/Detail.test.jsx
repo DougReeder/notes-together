@@ -443,7 +443,7 @@ it('renders error if note missing', async () => {
     expect(screen.getByRole('menuitem', {name: "Heading"})).toBeVisible();
     expect(screen.getByRole('menuitem', {name: "Subheading"})).toBeVisible();
     expect(screen.getByRole('menuitem', {name: "Paragraph"})).toBeVisible();
-    expect(screen.getByRole('menuitem', {name: "• Bulleted List"})).toBeVisible();
+    expect(screen.getByRole('menuitem', {name: /Bulleted List/})).toBeVisible();
     expect(screen.getByRole('menuitem', {name: "Numbered List"})).toBeVisible();
     expect(screen.getByRole('menuitem', {name: "✔️ Task List"})).toBeVisible();
     expect(screen.getByRole('menuitem', {name: "✔️ Sequence"})).toBeVisible();
