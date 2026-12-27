@@ -67,7 +67,7 @@ import decodeEntities from "./util/decodeEntities";
 import removeDiacritics from "./diacritics";
 import {deserializeNote} from "./serializeNote.js";
 import {createWorker, OEM, PSM} from 'tesseract.js';
-import {tesseractBlocksToHTML, tesseractWordsToHTML} from "./util/tesseractUtil.js";
+import {tesseractBlocksToHTML, tesseractBlocksToWordsHTML} from "./util/tesseractUtil.js";
 
 
 const BLOCK_TYPE_DISPLAY = {
@@ -1407,11 +1407,11 @@ function Detail({noteId, searchWords = new Set(), focusOnLoadCB, setMustShowPane
         await worker.current.setParameters({
           tessedit_pageseg_mode: segmentationMode,
         });
-        const { data: { blocks, words } } =
+        const { data: { blocks } } =
             await worker.current.recognize(file, {}, {blocks: true, hocr: false, text: false, tsv: false});
 
         if ([PSM.SPARSE_TEXT, PSM.SPARSE_TEXT_OSD].includes(segmentationMode)) {
-          const htmlWords = tesseractWordsToHTML(words);
+          const htmlWords = tesseractBlocksToWordsHTML(blocks);
           if (htmlWords?.length > 0) {
             dataTransfer2.setData('text/html', htmlWords);
             transientMsg(`Scattered word recognition of “${file.name}” complete`, 'success');

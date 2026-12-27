@@ -43,7 +43,7 @@
     "slate-history": "^0.144.0",
     "slate-hyperscript": "^0.138.3",
     "slate-react": "^0.147.9",
-    "tesseract.js": "^5.1.1",
+    "tesseract.js": "^7.0.0",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
@@ -75,6 +75,6 @@
     "esbuild@0.21.5": true,
     "fsevents@2.3.3": true,
     "sharp@0.32.6": true,
-    "tesseract.js@5.1.1": true
+    "tesseract.js@7.0.0": true
   }
 }

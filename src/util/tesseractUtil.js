@@ -1,5 +1,5 @@
 // tesseractUtil.js — text recognition helpers
-// Copyright © 2024–2025 Doug Reeder
+// Copyright © 2024–2026 Doug Reeder
 
 import escapeHtml from "escape-html";
 import {normalizeWord} from "../storage.js";
@@ -29,6 +29,7 @@ export function tesseractBlocksToHTML(blocks = []) {
 			const [usableBlock, qualStartBlock, qualEndBlock] = qualityMarks(block.confidence);
 			switch (block.blocktype) {
 				case 'FLOWING_TEXT':
+				case 1:
 					for (const paragraph of block.paragraphs) {
 						htmlBlocks.push('<p>');
 						for (const line of paragraph.lines) {
@@ -41,11 +42,13 @@ export function tesseractBlocksToHTML(blocks = []) {
 					}
 					break;
 				case 'HEADING_TEXT':
+				case 2:
 					if (usableBlock) {
 						htmlBlocks.push('<h3>' + qualStartBlock + escapeHtml(block.text) + qualEndBlock + '</h3>');
 					}
 					break;
 				case 'TABLE':
+				case 6:
 					htmlBlocks.push('<table>');
 					for (const paragraph of block.paragraphs) {
 						for (const line of paragraph.lines) {
@@ -58,8 +61,11 @@ export function tesseractBlocksToHTML(blocks = []) {
 					htmlBlocks.push('</table>');
 					break;
 				case 'PULLOUT_TEXT':
+				case 3:
 				case 'VERTICAL_TEXT':
+				case 7:
 				case 'CAPTION_TEXT':
+				case 8:
 					htmlBlocks.push('<blockquote>');
 					const lines = [];
 					for (const paragraph of block.paragraphs) {
@@ -74,12 +80,21 @@ export function tesseractBlocksToHTML(blocks = []) {
 					htmlBlocks.push('</blockquote>');
 					break;
 				case 'HORZ_LINE':
+				case 12:
 					if (usableBlock) {
 						htmlBlocks.push(qualStartBlock + '<hr>' + qualEndBlock);
 					}
 					break;
 				case 'FLOWING_IMAGE':
+				case 9:
+				case 'HEADING_IMAGE':
+				case 10:
+				case 'PULLOUT_IMAGE':
+				case 11:
 				case 'NOISE':
+				case 14:
+				case 'VERT_LINE':
+				case 13:
 					break;
 				default:
 					if (usableBlock) {
@@ -98,7 +113,7 @@ export function tesseractBlocksToHTML(blocks = []) {
 	return htmlBlocks.join('');
 }
 
-export function tesseractWordsToHTML(words = []) {
+export function tesseractBlocksToWordsHTML(blocks = []) {
 	const wordRE = new RegExp(globalWordRE);
 	/**
 	 * @typedef WordRec
@@ -108,33 +123,45 @@ export function tesseractWordsToHTML(words = []) {
 	 */
 	/** @type {Set<WordRec>} */
 	const wordRecs = new Set();
-	for (const word of words) {
-		for (const choice of word.choices) {
-			console.debug(Math.round(choice.confidence * 100) / 100, choice.text);
-			if (choice.confidence < THRESHOLD_POOR) { continue; }
-			wordRE.lastIndex = 0;
-			const match = wordRE.exec(choice.text);
-			if (match) {
-				const normalizedWord = normalizeWord(match[0]);
-				if (normalizedWord.length >= 3) {
-					let addWordFlag = true;
-					for (const existingRec of wordRecs) {
-						if (normalizedWord === existingRec.word) {
-							addWordFlag = false;
-							existingRec.confidence = Math.max(choice.confidence, existingRec.confidence);
-							break;   // no need to compare with further words
-						} else if (normalizedWord.length === existingRec.word?.length) {
-							// just adds word to set
-						} else if (normalizedWord.startsWith(existingRec.word)) {
-							wordRecs.delete(existingRec);
-							break;   // no need to compare with further words
-						} else if (existingRec?.word?.startsWith(normalizedWord)) {
-							addWordFlag = false;
-							break;   // no need to compare with further words
+	for (const block of blocks) {
+		if (['HORZ_LINE','FLOWING_IMAGE','NOISE'].includes(block.blocktype)) { continue; }
+
+		for (const paragraph of block.paragraphs) {
+			for (const line of paragraph.lines) {
+				for (const word of line.words) {
+					for (const choice of word.choices) {
+						try {
+							console.debug(Math.round(choice.confidence * 100) / 100, choice.text);
+							if (choice.confidence < THRESHOLD_POOR) { continue; }
+							wordRE.lastIndex = 0;
+							const match = wordRE.exec(choice.text);
+							if (match) {
+								const normalizedWord = normalizeWord(match[0]);
+								if (normalizedWord.length >= 3) {
+									let addWordFlag = true;
+									for (const existingRec of wordRecs) {
+										if (normalizedWord === existingRec.word) {
+											addWordFlag = false;
+											existingRec.confidence = Math.max(choice.confidence, existingRec.confidence);
+											break;   // no need to compare with further words
+										} else if (normalizedWord.length === existingRec.word?.length) {
+											// just adds word to set
+										} else if (normalizedWord.startsWith(existingRec.word)) {
+											wordRecs.delete(existingRec);
+											break;   // no need to compare with further words
+										} else if (existingRec?.word?.startsWith(normalizedWord)) {
+											addWordFlag = false;
+											break;   // no need to compare with further words
+										}
+									}
+									if (addWordFlag) {
+										wordRecs.add({word: normalizedWord, confidence: choice.confidence});
+									}
+								}
+							}
+						} catch (err) {
+							console.error(err, block);
 						}
-					}
-					if (addWordFlag) {
-						wordRecs.add({word: normalizedWord, confidence: choice.confidence});
 					}
 				}
 			}

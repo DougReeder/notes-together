@@ -1,7 +1,7 @@
 // tesseractUtil.test.js — Unit tests for text recognition helpers
-// Copyright © 2024–2025 Doug Reeder
+// Copyright © 2024–2026 Doug Reeder
 
-import {tesseractBlocksToHTML, tesseractWordsToHTML} from "./tesseractUtil";
+import {tesseractBlocksToHTML, tesseractBlocksToWordsHTML} from "./tesseractUtil";
 
 describe("tesseractBlocksToHTML", () => {
 	it("should wrap iffy flowing text with insert and poor with delete", async () => {
@@ -44,16 +44,22 @@ describe("tesseractBlocksToHTML", () => {
 	});
 });
 
-describe("tesseractWordsToHTML", () => {
+describe("tesseractBlocksToWordsHTML", () => {
 	it("should be italicized superscript block quote containing only confident matches", () => {
-		const tesseractWords = [
-			{choices: [{confidence: 90.123, text: "puffer"}]},
-			{choices: [{confidence: 70.123, text: "misanthrope"}]},
-			{choices: [{confidence: 50.123, text: "unremarkable"}]},
-			{choices: [{confidence: 1, text: "alembic"}]},
+		const tesseractBlocks = [
+			{blocktype: 'FLOWING_TEXT', paragraphs: [
+					{lines: [
+							{words: [
+								{choices: [{confidence: 90.123, text: "puffer"}]},
+								{choices: [{confidence: 70.123, text: "misanthrope"}]}
+							]},
+							{words: [{choices: [{confidence: 50.123, text: "unremarkable"}]}]}
+					]},
+					{lines: [{words: [{choices: [{confidence: 1, text: "alembic"}]}]}]}
+			]}
 		];
 
-		const html = tesseractWordsToHTML(tesseractWords);
+		const html = tesseractBlocksToWordsHTML(tesseractBlocks);
 		expect(html).toMatch(/\bPUFFER(?!<)\b/);
 		expect(html).toMatch(/<ins>MISANTHROPE<\/ins>/);
 		expect(html).toMatch(/<del>UNREMARKABLE<\/del>/);
@@ -63,15 +69,23 @@ describe("tesseractWordsToHTML", () => {
 	});
 
 	it("should produce sorted minimal set of words for indexing", () => {
-		const tesseractWords = [
-			{choices: [{confidence: 1, text: "unicorn"}]},
-			{choices: [{confidence: 70, text: "valve"}]},
-			{choices: [{confidence: 70, text: "there"}]},
-			{choices: [{confidence: 50, text: "the"}]},
-			{choices: [{confidence: 90, text: "therein"}]},
+		const tesseractBlocks = [
+			{blocktype: 'FLOWING_TEXT', paragraphs: [
+					{lines: [
+							{words: [{choices: [{confidence: 1, text: "unicorn"}]}]},
+							{words: [
+									{choices: [{confidence: 70, text: "valve"}]},
+									{choices: [{confidence: 70, text: "there"}]},
+							]}
+					]},
+					{lines: [
+							{words: [{choices: [{confidence: 50, text: "the"}]}]},
+							{words: [{choices: [{confidence: 90, text: "therein"}]}]}
+					]}
+			]}
 		];
 
-		const html = tesseractWordsToHTML(tesseractWords);
+		const html = tesseractBlocksToWordsHTML(tesseractBlocks);
 		expect(html).toEqual('<sup><i>THEREIN <ins>VALVE</ins></i></sup>');
 		expect(html).not.toMatch(/\bTHERE\b/);
 		expect(html).not.toMatch(/\bTHE\b/);
