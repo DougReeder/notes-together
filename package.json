@@ -44,7 +44,7 @@
     "slate-hyperscript": "^0.138.3",
     "slate-react": "^0.147.9",
     "tesseract.js": "^7.0.0",
-    "uuid": "^8.3.2"
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
