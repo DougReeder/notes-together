@@ -134,8 +134,8 @@ export function tesseractBlocksToWordsHTML(blocks = []) {
 							console.debug(Math.round(choice.confidence * 100) / 100, choice.text);
 							if (choice.confidence < THRESHOLD_POOR) { continue; }
 							wordRE.lastIndex = 0;
-							const match = wordRE.exec(choice.text);
-							if (match) {
+							let match;
+							while ((match = wordRE.exec(choice.text))) {
 								const normalizedWord = normalizeWord(match[0]);
 								if (normalizedWord.length >= 3) {
 									let addWordFlag = true;
